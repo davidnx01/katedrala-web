@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { HeroSlideshow, type HeroSlide } from "@/components/sections/HeroSlideshow";
+import { HeroVideo } from "@/components/sections/HeroVideo";
 import { SplitHero } from "@/components/sections/SplitHero";
 import { Link } from "@/i18n/navigation";
 import { getStrapiMediaUrl } from "@/lib/strapi-media";
@@ -54,10 +55,18 @@ export function Hero({ hero }: HeroProps) {
     const src = getStrapiMediaUrl(video);
     return src && (!video.mime || video.mime.startsWith("video/")) ? [{ kind: "video", src }] : [];
   });
-  const slides = interleave(photos, videos);
+  // With a video in the CMS, the hero shows ONLY video — no photos. Photos are the
+  // fallback (and the slideshow) when the `videos` field is empty.
+  const videoSources = videos.map((slide) => slide.src);
+  const media =
+    videoSources.length > 0 ? (
+      <HeroVideo sources={videoSources} />
+    ) : (
+      <HeroSlideshow slides={interleave(photos, videos)} />
+    );
 
   return (
-    <SplitHero media={<HeroSlideshow slides={slides} />}>
+    <SplitHero media={media}>
       <div className="mb-3 w-fit rounded-md border border-gold/40 px-3 py-1 text-xs font-semibold tracking-[0.2em] text-gold uppercase lg:mb-4">
         {eyebrow}
       </div>
