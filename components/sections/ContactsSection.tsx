@@ -18,7 +18,7 @@ export async function ContactsSection({ section }: ContactsSectionProps) {
     <section className="bg-surface py-12 md:py-16 lg:py-20">
       <Container>
         <SectionHeading
-          eyebrow={section?.eyebrow || t("eyebrow")}
+          eyebrow={section?.eyebrow || undefined}
           title={section?.title || t("title")}
           link={{ label: t("link"), href: "/kontakt" }}
         />

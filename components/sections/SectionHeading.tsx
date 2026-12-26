@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   link?: { label: string; href: string };
   light?: boolean;
@@ -34,9 +34,11 @@ export function SectionHeading({
           center && "items-center text-center",
         )}
       >
-        <div className="w-fit rounded-lg border border-gold/40 bg-navy px-2.5 py-1 text-xs font-bold tracking-widest text-gold uppercase">
-          {eyebrow}
-        </div>
+        {eyebrow && (
+          <div className="w-fit rounded-lg border border-gold/40 bg-navy px-2.5 py-1 text-xs font-bold tracking-widest text-gold uppercase">
+            {eyebrow}
+          </div>
+        )}
         <h2
           className={cn(
             "font-serif text-4xl leading-tight font-bold tracking-tight lg:text-5xl",

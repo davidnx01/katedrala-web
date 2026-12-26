@@ -3,7 +3,6 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ImagePlaceholder } from "@/components/media/ImagePlaceholder";
 import { getStrapiMediaUrl } from "@/lib/strapi-media";
 import type { StrapiContactLocation } from "@/types/strapi";
-import { Badge } from "@/components/ui/badge";
 
 interface ContactCardProps {
   contact: StrapiContactLocation;
@@ -14,7 +13,11 @@ export function ContactCard({ contact }: ContactCardProps) {
 
   const hoursText = contact.hours?.length
     ? contact.hours
-        .map((row) => `${row.dayLabel.replace(/:\s*$/, "")}: ${row.time}`).join(", ")
+        .map(
+          (row) =>
+            `${row.dayLabel.replace(/:\s*$/, "")}: ${row.time}${row.note ? ` (${row.note})` : ""}`,
+        )
+        .join(", ")
     : undefined;
 
   const rows = [
@@ -59,30 +62,32 @@ export function ContactCard({ contact }: ContactCardProps) {
   ].filter((row): row is Exclude<typeof row, undefined> => row !== undefined);
 
   return (
-    <div className="rounded-2xl border border-stone bg-white overflow-hidden">
+    <div className="overflow-hidden rounded-b-2xl border border-stone bg-white">
       <div className="w-full h-30 md:h-32.5 lg:h-58 relative overflow-hidden">
         <ImagePlaceholder
           src={getStrapiMediaUrl(contact.photo) ?? ""}
           label={`Foto: ${contact.name}`}
           className="h-full w-full"
         />
-        {contact.tags && contact.tags.length > 0 && (
-          <div className="absolute inset-x-0 top-0 flex flex-wrap items-start justify-start gap-1 bg-linear-to-b from-navy/70 to-transparent p-3">
-            {contact.tags.map((tag) => (
-              <Badge
-                key={tag}
-                className="rounded-lg border border-gold/40 bg-navy/70 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-gold uppercase backdrop-blur-sm"
-              >
-                {tag}
-              </Badge>
-            ))}
-          </div>
-        )}
       </div>
       <div className="w-full p-5 md:p-6 lg:p-6 flex flex-col items-start justify-start gap-4">
         <h3 className="font-serif text-lg font-bold text-navy md:text-xl lg:text-2xl">
           {contact.name}
         </h3>
+        {contact.tags && contact.tags.length > 0 && (
+          <div className="flex w-full flex-col gap-2 border-l-2 border-gold pl-3">
+            <span className="text-xs font-semibold tracking-widest text-gold-dark uppercase">
+              {t("whatsHereLabel")}
+            </span>
+            <ul className="flex flex-col gap-0.5">
+              {contact.tags.map((tag) => (
+                <li key={tag} className="text-sm font-medium text-navy lg:text-base">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="w-full flex flex-col items-start justify-start">
           {rows.map((row) => {
             const Icon = row.icon;

@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { HeroSlideshow, type HeroSlide } from "@/components/sections/HeroSlideshow";
 import { HeroVideo } from "@/components/sections/HeroVideo";
-import { SplitHero } from "@/components/sections/SplitHero";
+import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
 import { getStrapiMediaUrl } from "@/lib/strapi-media";
 import type { StrapiHeroSection } from "@/types/strapi";
@@ -30,16 +30,21 @@ function interleave(photos: HeroSlide[], videos: HeroSlide[]): HeroSlide[] {
 export function Hero({ hero }: HeroProps) {
   const t = useTranslations("Hero");
 
-  const eyebrow = hero?.eyebrow || t("eyebrow");
   const titleLine1 = hero?.titleLine1 || t("titleLine1");
   const titleLine2 = hero?.titleLine2 || t("titleLine2");
   const titleEmphasis = hero?.titleEmphasis || t("titleEmphasis");
-  const subtitle = hero?.subtitle || t("subtitle");
-  const ctaPrimary = hero?.ctaPrimary ?? { label: t("ctaPrimary"), href: "#" };
-  const ctaSecondary = hero?.ctaSecondary ?? {
-    label: t("ctaSecondary"),
-    href: "#",
-  };
+  // One fact per line in the CMS `subtitle`; a trailing "(…)" becomes the gold caption.
+  const facts = (hero?.subtitle || t("subtitle"))
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = line.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+      return match ? { text: match[1], caption: match[2] } : { text: line, caption: undefined };
+    });
+  const ctas = [hero?.ctaPrimary, hero?.ctaSecondary].filter(
+    (cta): cta is NonNullable<typeof cta> => Boolean(cta?.label && cta.href),
+  );
 
   const cmsPhotos = (hero?.images ?? []).flatMap((image): HeroSlide[] => {
     const src = getStrapiMediaUrl(image);
@@ -66,35 +71,52 @@ export function Hero({ hero }: HeroProps) {
     );
 
   return (
-    <SplitHero media={media}>
-      <div className="mb-3 w-fit rounded-md border border-gold/40 px-3 py-1 text-xs font-semibold tracking-[0.2em] text-gold uppercase lg:mb-4">
-        {eyebrow}
-      </div>
-      <h1 className="mb-4 font-serif text-4xl leading-[1.05] font-normal tracking-tight text-white lg:text-5xl xl:text-[56px]">
-        {titleLine1}
-        <br />
-        {titleLine2} <span className="font-bold whitespace-nowrap">{titleEmphasis}</span>
-      </h1>
-      <p className="mb-8 max-w-md text-lg leading-relaxed text-white/80 lg:text-xl text-balance">
-        {subtitle}
-      </p>
-      <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-        <Button
-          className="w-full whitespace-nowrap sm:w-fit lg:w-full"
-          render={<Link href={ctaPrimary.href} />}
-          nativeButton={false}
-        >
-          {ctaPrimary.label}
-        </Button>
-        <Button
-          render={<Link href={ctaSecondary.href} />}
-          nativeButton={false}
-          variant="outline"
-          className="w-full whitespace-nowrap border-white/30 bg-transparent text-white hover:bg-white/10 sm:w-fit lg:w-full"
-        >
-          {ctaSecondary.label}
-        </Button>
-      </div>
-    </SplitHero>
+    <section className="relative mt-11 flex min-h-[clamp(440px,72svh,600px)] overflow-hidden bg-navy md:mt-12 lg:mt-[50px] lg:min-h-[clamp(620px,80svh,780px)]">
+      {media}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy/90 via-navy/30 to-transparent"
+      />
+      <Container className="relative flex w-full flex-col justify-end pt-24 pb-6 md:pb-8 lg:pb-10">
+        <h1 className="sr-only">
+          {titleLine1} {titleLine2} {titleEmphasis}
+        </h1>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <ul className="grid flex-1 grid-cols-1 gap-3 md:grid-cols-3 md:gap-6 lg:gap-8">
+            {facts.map((fact) => (
+              <li key={fact.text} className="flex flex-col gap-1 border-l-2 border-gold pl-3 lg:pl-4">
+                {fact.caption && (
+                  <span className="text-xs font-semibold tracking-widest text-gold uppercase">
+                    {fact.caption}
+                  </span>
+                )}
+                <span className="font-serif text-base leading-snug text-white text-balance md:text-lg lg:text-xl">
+                  {fact.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {ctas.length > 0 && (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {ctas.map((cta, index) => (
+                <Button
+                  key={cta.href + cta.label}
+                  render={<Link href={cta.href} />}
+                  nativeButton={false}
+                  variant={index === 0 ? undefined : "outline"}
+                  className={
+                    index === 0
+                      ? "w-full whitespace-nowrap sm:w-fit"
+                      : "w-full whitespace-nowrap border-white/30 bg-transparent text-white hover:bg-white/10 sm:w-fit"
+                  }
+                >
+                  {cta.label}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+      </Container>
+    </section>
   );
 }
