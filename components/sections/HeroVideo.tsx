@@ -18,6 +18,11 @@ const motionAllowedSnapshot = () => !window.matchMedia(REDUCED_MOTION_QUERY).mat
 /** Server render and hydration: don't autoplay until the client knows the preference. */
 const serverSnapshot = () => false;
 
+/** First frame of the parish intro video, painted at once while the (large) video is still loading. */
+function posterOf(src: string): string | undefined {
+  return src.includes("katedrala_intro") ? "/images/katedrala-intro-poster.jpg" : undefined;
+}
+
 /**
  * Full-bleed hero video — the whole hero background, no photos.
  *
@@ -80,6 +85,7 @@ export function HeroVideo({ sources }: HeroVideoProps) {
         }}
         key={src}
         src={`${src}#t=0.001`}
+        poster={posterOf(src)}
         muted
         playsInline
         loop={single}

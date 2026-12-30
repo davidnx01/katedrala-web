@@ -20,6 +20,10 @@ export function ContactCard({ contact }: ContactCardProps) {
         .join(", ")
     : undefined;
 
+  // The CMS topics ("krsty", "sobáše", …) read as one plain sentence under the card title.
+  const topics = contact.tags?.join(", ");
+  const description = topics ? topics.charAt(0).toUpperCase() + topics.slice(1) : undefined;
+
   const rows = [
     {
       icon: MapPin,
@@ -74,19 +78,8 @@ export function ContactCard({ contact }: ContactCardProps) {
         <h3 className="font-serif text-lg font-bold text-navy md:text-xl lg:text-2xl">
           {contact.name}
         </h3>
-        {contact.tags && contact.tags.length > 0 && (
-          <div className="flex w-full flex-col gap-2 border-l-2 border-gold pl-3">
-            <span className="text-xs font-semibold tracking-widest text-gold-dark uppercase">
-              {t("whatsHereLabel")}
-            </span>
-            <ul className="flex flex-col gap-0.5">
-              {contact.tags.map((tag) => (
-                <li key={tag} className="text-sm font-medium text-navy lg:text-base">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          </div>
+        {description && (
+          <p className="text-sm leading-relaxed text-navy lg:text-base">{description}</p>
         )}
         <div className="w-full flex flex-col items-start justify-start">
           {rows.map((row) => {
